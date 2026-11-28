@@ -1,4 +1,4 @@
-import {compareVoteTotals,qualificationProgress,renderCardBallots,vetoRule} from './card-ballots.js?v=readable-proposals';
+import {compareVoteTotals,qualificationProgress,renderCardBallots,vetoRule} from './card-ballots.js?v=unvoted';
 import { mountCardViewer } from '/gog/card-viewer.js';
 import { refreshInbox, accountChanged } from '/gog/mobile-nav.js';
 
@@ -49,9 +49,13 @@ function renderBoard(keepThreads){
   if(board.cardBallots){
     if(!keepThreads)for(const thread of $('candidates').querySelectorAll('.comments[open]'))thread.open=false;
     renderCardBallots(board,{$,escape,statuses,limitBadge,cardArt,icon,open});
+    updateUnvotedFilter();
     viewer.syncProposalAction();
     return;
   }
+  $('unvoted').hidden=true;
+  $('unvoted-empty').hidden=true;
+  $('remaining').hidden=false;
   $('candidate-count').hidden=!board.candidates.length;
   $('candidate-count').textContent=String(board.candidates.length);
   const totals = {for:0, against:0, tied:0, none:0};
@@ -136,6 +140,7 @@ async function refresh(){
   const sameMember = data.username === board.username;
   if (board.username !== undefined && !sameMember) refreshInbox();
   const samePeriod = data.period?.id === board.period?.id;
+  if (!sameMember || !samePeriod) $('unvoted').setAttribute('aria-pressed','false');
   board=data; renderBoard(sameMember && samePeriod);
 }
 function signIn(){ clearAuthError(); $('auth').showModal(); }
@@ -246,9 +251,10 @@ $('candidates').addEventListener('click',async event=>{
   }
   const modern=event.target.closest('[data-choice],[data-withdraw]');
   if(modern){
+    const row = modern.closest('article');
     try{
       if(!usable())return;
-      const card=Number(modern.closest('article').dataset.card);
+      const card=Number(row.dataset.card);
       if(modern.hasAttribute('data-withdraw')){
         if(!confirm('Withdraw this proposal and its discussion? The card still counts toward your proposal limit for this window.'))return;
         modern.disabled=true;
@@ -261,7 +267,17 @@ $('candidates').addEventListener('click',async event=>{
         await action('choose',{card,choice,previous});
       }
       notice('Saved.');
-    }catch(e){notice(e.message);}finally{if(modern.disabled)await refresh().catch(e=>notice(e.message));}
+    }catch(e){notice(e.message);}finally{
+      if(modern.disabled){
+        await refresh().catch(e=>notice(e.message));
+        const saved = $(row.id);
+        if (saved?.hidden && (document.activeElement === document.body || saved.contains(document.activeElement))) {
+          const rows = [...$('candidates').querySelectorAll('article')];
+          const next = rows.slice(rows.indexOf(saved)+1).find(item => !item.hidden) || rows.find(item => !item.hidden);
+          (next?.querySelector('.proposal-summary') || $('unvoted')).focus();
+        }
+      }
+    }
     return;
   }
   const b=event.target.closest('[data-vote]'); if(!b)return;
@@ -365,6 +381,25 @@ function setActivityView(proposals) {
 }
 $('show-votes').onclick = () => setActivityView(false);
 $('show-proposals').onclick = () => setActivityView(true);
+function updateUnvotedFilter(showOnly = $('unvoted').getAttribute('aria-pressed') === 'true') {
+  const button = $('unvoted');
+  const rows = [...$('candidates').querySelectorAll('article[data-card]')];
+  button.hidden = desktopCatalogue.matches || !active() || !board.username || !rows.length;
+  const filtering = showOnly && !button.hidden;
+  const unvoted = rows.filter(row => !row.hasAttribute('data-voted')).length;
+  button.textContent = unvoted + ' unvoted';
+  button.setAttribute('aria-pressed', String(filtering));
+  for (const row of rows) row.hidden = filtering && row.hasAttribute('data-voted');
+
+  const otherCount = $('remaining-rows').querySelectorAll('article:not([hidden])').length;
+  $('remaining-count').textContent = otherCount;
+  $('sort').parentElement.hidden = otherCount < 2;
+  $('remaining').hidden = filtering && !otherCount;
+  $('top-proposals').hidden = !board.shortlist || (filtering && !$('top-rows').querySelector('article:not([hidden])'));
+  $('pick-places').hidden = filtering;
+  $('unvoted-empty').hidden = !filtering || unvoted > 0;
+}
+$('unvoted').onclick = () => updateUnvotedFilter($('unvoted').getAttribute('aria-pressed') !== 'true');
 const desktopActivity = matchMedia('(min-width: 850px)');
 $('activity-panel').open = desktopActivity.matches;
 desktopActivity.addEventListener('change', e => { $('activity-panel').open = e.matches; });
@@ -377,6 +412,7 @@ function revealCandidate(hash) {
   if (!/^#candidate-\d+$/.test(hash)) return;
   const row = $(hash.slice(1))?.closest('article');
   if (!row) return;
+  if (row.hidden) updateUnvotedFilter(false);
   row.querySelector('.proposal').open = true;
   row.scrollIntoView({block:'nearest'});
 }
@@ -404,6 +440,7 @@ catalogue.innerHTML = `
   <link rel="stylesheet" href="/gog/voting/viewer.css">
   <div class="house-format-page"><div id="viewer"></div><div id="toast-region" class="toast-region" role="status"></div></div>`;
 const desktopCatalogue = matchMedia('(min-width: 801px)');
+desktopCatalogue.addEventListener('change', () => { if (board.cardBallots) updateUnvotedFilter(); });
 const viewer = mountCardViewer(catalogue.getElementById('viewer'), {
   onPropose: proposeCard, canPropose: active, catalogueMedia: desktopCatalogue
 });

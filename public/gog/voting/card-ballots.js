@@ -122,7 +122,7 @@ export function renderCardBallots(board,ui){
       ${open && o.starter===board.username?`<button type="button" data-edit-reason="${o.id}">Edit proposal text</button>`:''}
       ${open && o.starter===board.username&&!o.committed?`<button data-withdraw="${o.id}">Withdraw proposal</button>`:''}
       <details class="comments" data-option="${o.id}"><summary>Comments (${o.comments})</summary><div class="thread"></div></details></section>`).join('');
-    return `<article class="candidate" id="candidate-${c.id}" data-id="${c.id}" data-card="${c.card}"${tone?` data-pick="${tone}"`:''}>
+    return `<article class="candidate" id="candidate-${c.id}" data-id="${c.id}" data-card="${c.card}"${mine!==undefined?' data-voted':''}${tone?` data-pick="${tone}"`:''}>
       <button class="candidate-art" type="button" data-view-card aria-label="View card details for ${escape(c.name)}">${cardArt(c.card)}</button>
       <details class="proposal"><summary class="proposal-summary"><span class="summary-card">${standing}<strong class="candidate-title">${escape(c.name)}</strong>
       <span class="limits"><span class="sr">Current limit </span>${limitBadge(c.published)}${icon('arrow-right')}<span class="sr">Proposed limits </span>${options.map(o=>limitBadge(o.target)).join(' ')}</span></span>

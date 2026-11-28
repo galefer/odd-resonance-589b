@@ -249,11 +249,14 @@ dialog .tools { justify-content: flex-end; }
   .content { padding-block: 10px 20px; font-family: system-ui, sans-serif; }
 
   .heading {
-    gap: 2px 8px; margin: 0 0 4px;
+    align-items: flex-start; gap: 2px 8px; margin: 0 0 4px;
   }
   .heading > div { display: contents; }
-  #board-heading { font: 650 1.2rem/1.2 system-ui, sans-serif; }
+  .board-title { display: flex; flex: 1 1 min-content; align-items: center; flex-wrap: wrap; gap: 0 8px; }
+  #board-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-height: 44px; font: 650 1.2rem/1.2 system-ui, sans-serif; }
   #candidate-count { font-size: .8rem; padding: 2px 5px; }
+  #unvoted { min-height: 44px; border: 0; padding: 0 3px; background: transparent; color: #9bdfd6; font: 550 .875rem/1.3 system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+  #unvoted[aria-pressed=true] { color: var(--cream); text-decoration-thickness: 3px; }
   .heading > label { max-width: 100%; }
   .heading > label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #period { width: 100%; padding-inline: 6px; font-weight: 500; }
@@ -267,7 +270,9 @@ dialog .tools { justify-content: flex-end; }
   #top-proposals { padding: 8px 0 0; border: 0; border-top: 2px solid #f9cb70; border-radius: 0; background: none; }
   .section-heading { margin-bottom: 4px; }
   .section-heading h3, #activity-panel > summary { font: 650 1.0625rem/1.3 system-ui, sans-serif; }
-  #activity-panel > summary { min-height: 44px; padding: 8px 10px; }
+  #activity-panel { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+  #activity-panel > summary { min-height: 44px; padding: 8px 0; }
+  .activity-content { padding-inline: 0; }
   .proposal-list { gap: 0; }
   .proposal-list .candidate, #top-rows .candidate {
     border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent;
@@ -294,6 +299,7 @@ dialog .tools { justify-content: flex-end; }
   }
   .summary-card .limits { grid-area: 2 / 2; gap: 2px 6px; }
   .proposal-list .summary-card .limit { font: 400 .9375rem/1.35 system-ui, sans-serif; white-space: normal; }
+  .proposal-list .summary-card .limit ~ .limit { color: #f5f5ef; font-weight: 600; }
   .proposal-list .tally {
     grid-area: 3 / 2 / auto / -1; flex-direction: row; align-items: baseline; text-align: left;
     gap: 3px 10px; font: 400 .9375rem/1.4 system-ui, sans-serif;
@@ -310,4 +316,15 @@ dialog .tools { justify-content: flex-end; }
     font-size: .875rem; font-weight: 400; line-height: 1.4;
   }
   .proposal[open] { background: #0d2537; }
+}
+@media (max-width: 375px) {
+  #board { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .heading, .heading .board-title { display: contents; }
+  #board-heading { grid-area: 1 / 1; }
+  .heading > label { grid-area: 1 / 2; }
+  #board-leaning { grid-area: 2 / 1 / auto / -1; }
+  #review-rules { grid-area: 3 / 1 / auto / -1; }
+  #board:has(#unvoted:not([hidden])) #review-rules summary { max-width: 60%; }
+  #unvoted { grid-area: 3 / 2; justify-self: end; z-index: 1; }
+  #unvoted-empty, #mine, #candidates { grid-column: 1 / -1; }
 }

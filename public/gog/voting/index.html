@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#041426">
 <title>Community Banlist · JUSH House Format</title>
 <link rel="icon" href="/gog/assets/jush/artwork/guild-of-games-logo-64.webp">
-<link rel="stylesheet" href="/gog/assets/jush/fonts/fonts.css"><link rel="stylesheet" href="voting.css?v=readable-proposals">
+<link rel="stylesheet" href="/gog/assets/jush/fonts/fonts.css"><link rel="stylesheet" href="voting.css?v=unvoted">
 <link rel="manifest" href="/gog/app.webmanifest"><link rel="apple-touch-icon" href="/gog/assets/app/icon-180.png"><link rel="stylesheet" href="/gog/mobile-app.css"><script src="/gog/tab-shell.js"></script>
   <script type="module" src="/gog/mobile-nav.js"></script>
 <link rel="expect" blocking="render" href="#j-shell-ready" media="(max-width: 800px)">
@@ -30,10 +30,11 @@
 <div class="wrap content"><p id="feedback" role="status"></p>
 <section id="board" aria-labelledby="board-heading">
   <div class="heading">
-    <div><h2 id="board-heading">Proposals <span id="candidate-count" hidden></span></h2><p id="board-leaning"></p></div>
+    <div><div class="board-title"><h2 id="board-heading">Proposals <span id="candidate-count" hidden></span></h2><button type="button" id="unvoted" aria-controls="top-rows remaining-rows" aria-pressed="false" hidden>Unvoted</button></div><p id="board-leaning"></p></div>
     <label hidden><span>Voting period</span> <select id="period"></select></label>
   </div>
   <details id="review-rules" hidden><summary>How picks work</summary><p></p></details>
+  <p id="unvoted-empty" class="section-empty" hidden>You’ve voted on every proposed card.</p>
   <details id="mine" hidden><summary>My votes</summary><div></div></details>
   <div id="candidates">
     <section id="top-proposals" aria-labelledby="top-heading" hidden>
@@ -75,4 +76,4 @@
     <div class="tools"><button type="button" data-close>Cancel</button><button class="primary">Save changes</button></div>
   </form>
 </dialog>
-<script type="module" src="voting.js?v=readable-proposals"></script></body></html>
+<script type="module" src="voting.js?v=unvoted"></script></body></html>

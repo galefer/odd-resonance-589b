@@ -220,6 +220,14 @@ sql.exec(`INSERT INTO versions(id,version_label,effective_date,status,previous_v
     FROM entries WHERE version_id=1;
   INSERT INTO entries VALUES(2,'Rehearsal card','rehearsal card',11,'Monster','Effect','Effect Monster','limited',NULL);`);
 export { env, a as testCookies, fixtureShare };
+export async function openVotingFixture() {
+  sql.exec('INSERT OR IGNORE INTO jush_ballot_activation VALUES(1)');
+  await api('open', 'office', {window: 0});
+  const {period} = await api('board', a[0]);
+  for (const [i, target] of ['forbidden', 'unlimited'].entries()) {
+    await api('nominate', a[i], {window: period.id, card: 11, target, reason: 'Rehearsal vote'});
+  }
+}
 export function setEventTime(value) {
   hour = value;
 }

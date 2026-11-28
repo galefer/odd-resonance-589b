@@ -6,7 +6,7 @@ import { resolve, join, extname, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { onRequest } from '../../functions/gog/api/[[path]].js';
-import { env, testCookies, setEventTime, fixtureShare } from './event-app.mjs';
+import { env, testCookies, setEventTime, fixtureShare, openVotingFixture } from './event-app.mjs';
 const root = resolve(import.meta.dirname, '../../public');
 const mime = {
   '.html': 'text/html',
@@ -329,7 +329,19 @@ try {
     assert.ok(after.deck > before.deck + 15 && after.library < before.library - 15, JSON.stringify({before,after}));
   }
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
+  await openVotingFixture();
   await goto('/gog/voting/');
+  await wait("document.querySelector('#unvoted')?.textContent==='1 unvoted'");
+  await click('#unvoted');
+  await click('#remaining-rows .proposal-summary');
+  await click('#remaining-rows [data-choice="0"]');
+  await wait("document.querySelector('#unvoted-empty').checkVisibility()");
+  assert.ok(await ev("document.querySelector('#remaining').hidden && document.querySelector('#unvoted').textContent==='0 unvoted'"));
+  await click('#activity-panel summary');
+  await click('#activity-votes a');
+  await wait("document.querySelector('#remaining-rows .proposal[open] [data-choice=remove]').checkVisibility()");
+  await click('#remaining-rows [data-choice=remove]');
+  await wait("document.querySelector('#unvoted').textContent==='1 unvoted'");
   await wait('document.querySelector("#catalogue")?.shadowRoot?.querySelector("#card-modal")');
   assert.equal(await ev('!!document.querySelector("#catalogue").shadowRoot.querySelector("#card-search")'), false);
   assert.equal(await ev('document.querySelector(".hero-meta a").getClientRects().length'), 0);
