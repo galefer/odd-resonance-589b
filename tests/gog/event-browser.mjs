@@ -332,9 +332,11 @@ try {
   await goto('/gog/voting/');
   await wait('document.querySelector("#catalogue")?.shadowRoot?.querySelector("#card-modal")');
   assert.equal(await ev('!!document.querySelector("#catalogue").shadowRoot.querySelector("#card-search")'), false);
-  assert.equal(await ev('document.querySelector(".hero-meta a").pathname'), '/gog/cards/');
+  assert.equal(await ev('document.querySelector(".hero-meta a").getClientRects().length'), 0);
+  assert.ok(await ev('document.querySelector(".hero").getBoundingClientRect().height < 90'));
   await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 900, deviceScaleFactor: 1, mobile: false});
   await wait('document.querySelector("#catalogue").shadowRoot.querySelector("#card-search")');
+  assert.ok(await ev('document.querySelector(".hero-meta a").checkVisibility() && document.querySelector(".hero-meta a").hash === "#catalogue"'));
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
   await wait('!document.querySelector("#catalogue").shadowRoot.querySelector("#card-search").getClientRects().length');
   await goto('/gog/cards/');

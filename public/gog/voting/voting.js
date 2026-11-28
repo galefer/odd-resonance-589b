@@ -407,10 +407,6 @@ const desktopCatalogue = matchMedia('(min-width: 801px)');
 const viewer = mountCardViewer(catalogue.getElementById('viewer'), {
   onPropose: proposeCard, canPropose: active, catalogueMedia: desktopCatalogue
 });
-const browseCards = document.querySelector('.hero-meta a');
-function updateBrowseLink() { browseCards.href = desktopCatalogue.matches ? '#catalogue' : '/gog/cards/'; }
-desktopCatalogue.addEventListener('change', updateBrowseLink);
-updateBrowseLink();
 openScannedInvite();
 window.addEventListener('jush-account-changed', () => refresh().catch(e=>notice(e.message)));
 refresh().then(()=>{revealCandidate(location.hash);if(location.hash==='#account'&&!board.username)signIn();return linkedProposal();}).catch(e=>notice(e.message)).finally(()=>window.JushTabs.contentReady());
