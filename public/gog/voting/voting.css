@@ -261,7 +261,7 @@ dialog .tools { justify-content: flex-end; }
   .heading > label { max-width: 100%; }
   .heading > label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #period { width: 100%; padding-inline: 8px; background: #0b2132; border-color: #385668; font: 600 .9375rem/1.2 Barlow, sans-serif; }
-  #board-leaning { order: 1; flex-basis: 100%; }
+  #board-leaning { order: 1; flex-basis: 100%; font-family: Barlow, system-ui, sans-serif; }
   #board-leaning:empty { display: none; }
   #board-leaning:not(:empty) { margin: 0; }
   #review-rules { margin: 0; }

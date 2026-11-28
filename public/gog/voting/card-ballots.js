@@ -47,7 +47,8 @@ export function renderCardBallots(board,ui){
   const total=board.counts.reduce((n,v)=>n+v.votes,0);
   $('candidate-count').hidden=false;
   $('candidate-count').textContent=cards.size;
-  $('board-leaning').textContent=total+' '+(total===1?'vote':'votes')+' · Review cut: '+rule.supportPercent+'% and '+rule.minSupporters+' supporters';
+  const supporters = rule.minSupporters === 1 ? 'supporter' : 'supporters';
+  $('board-leaning').textContent = `${total} ${total === 1 ? 'vote' : 'votes'} · ${rule.supportPercent}% per card + ${rule.minSupporters} ${supporters} to qualify`;
   const picks = [], others = [];
   for (const card of cards.values()) {
     const entry = ranks.get(card.card);
@@ -66,8 +67,15 @@ export function renderCardBallots(board,ui){
     $('pick-places').textContent = open ? result : 'At close · ' + result;
   }
   $('review-rules').hidden=false;
-  $('review-rules').querySelector('p').textContent=`Vote for a proposed limit or against changing the card. You can vote once on every card and propose up to ${board.nominationLimit} distinct cards. To qualify, a limit needs at least ${rule.supportPercent}% of all ballots on its card and at least ${rule.minSupporters} supporters. The upvotes needed assume every new ballot supports that limit. Kirk publishes the official banlist manually.`;
-  if(shortlist)$('review-rules').querySelector('p').append(' Up to 30% of proposed cards, rounded up and capped at three, earn review places. Review picks go to qualifying limits with the most supporters, then the higher share of card ballots. Kirk decides ties at the last place. '+vetoRule);
+  const explanation = $('review-rules').querySelector('p');
+  explanation.textContent = `A proposed limit qualifies with at least ${rule.supportPercent}% of all votes on its card and at least ${rule.minSupporters} ${supporters} for that exact limit. Votes against the change and votes for other limits count in the card total.`;
+  if (shortlist) {
+    explanation.append(document.createElement('br'), document.createElement('br'),
+      'The number of review places is 30% of distinct proposed cards, rounded up and capped at three. Qualifying limits rank by supporters, then by share of votes on their card. Kirk settles ties for the last place.');
+    if (shortlist.priorityOnly) explanation.append(' In this period the picks set review priority. Every qualifying limit goes to review.');
+  }
+  explanation.append(document.createElement('br'), document.createElement('br'),
+    `You can vote once per card and propose up to ${board.nominationLimit} distinct cards. The upvotes needed assume each new vote supports that limit. ${vetoRule} Kirk publishes the official banlist manually.`);
   const myBallots=new Map(board.mine.map(b=>[b.card,b.choice]));
   function choiceName(card,choice){
     if(choice===0)return card.options.length===1?'Against':'Against all changes';
