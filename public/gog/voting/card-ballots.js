@@ -107,7 +107,7 @@ export function renderCardBallots(board,ui){
     const button=(choice,label,count)=>`<button type="button" data-choice="${choice}" class="${choice===0?'keep-choice':'change-choice'}" aria-pressed="${selected===choice}" ${locked}>${escape(label)} · ${count}${selected===choice?' · Yours':''}</button>`;
     const pick=ranks.get(c.card);
     const tone=pick?.status==='pick'?String(pick.rank):pick?.status==='cutoff-tie'?'tie':'';
-    const standing=pick ? `<strong class="${tone?'pick-badge':'lean'}">${escape(pick.label)}</strong>${!single ? ` <span class="pick-target">${escape(statuses[pick.target])}</span>` : ''}` : '';
+    const standing=pick ? `<span class="card-standing"><strong class="${tone?'pick-badge':'lean'}">${escape(pick.label)}</strong>${!single ? ` <span class="pick-target">${escape(statuses[pick.target])}</span>` : ''}</span>` : '';
     const splits=options.map(o=>`<span class="votes-for">${o.up} ${options.length===1?'for':escape(statuses[o.target])}</span>`);
     splits.push(`<span class="votes-against">${single?card.down:card.keep} ${single?'against':'against all'}</span>`);
     if(!single)for (const o of options) if(o.down)splits.push(`<span class="votes-against">${o.down} against ${escape(statuses[o.target])}</span>`);
