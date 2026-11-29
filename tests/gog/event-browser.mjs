@@ -334,6 +334,14 @@ try {
   await goto('/gog/voting/');
   await wait("document.querySelector('#remaining-rows [data-edit-reason]')");
   await click('#remaining-rows .proposal-summary');
+  const forButton = '#remaining-rows .ballot-choices button:first-child';
+  const againstButton = '#remaining-rows [data-choice="0"]';
+  const ballotGeometry = () => ev(`(() => {
+    const card = document.querySelector('#remaining-rows .candidate');
+    const bounds = selector => card.querySelector(selector).getBoundingClientRect();
+    return {card: card.getBoundingClientRect().height, summary: bounds('.proposal-summary').height,
+      footer: bounds('.vote-result').height, ballotOffset: bounds('.ballot-line').top - card.getBoundingClientRect().top};
+  })()`);
   for (const width of [320, 390]) {
     await send('Emulation.setDeviceMetricsOverride', {width, height: 844, deviceScaleFactor: 1, mobile: true});
     await ev('document.fonts.ready');
@@ -348,10 +356,19 @@ try {
     assert.ok(layout.height < 170 && layout.reasonBeforeChoices && layout.sameRow && layout.hitHeight >= 44 &&
       layout.authorActionsHidden && !layout.overflow, JSON.stringify(layout));
     assert.equal(layout.progress, '2 more upvotes to qualify');
-    console.log('Expanded single proposal at '+width+'px: '+layout.height+'px');
+    const before = await ballotGeometry();
+    assert.ok(await ev("document.querySelector('.votes-for[data-your-vote] .icon').checkVisibility()"));
+    await click(againstButton);
+    await wait("document.querySelector('.votes-against[data-your-vote] .icon')?.checkVisibility()");
+    assert.deepEqual(await ballotGeometry(), before);
+    await click(againstButton);
+    await wait("document.querySelector('#remaining-rows article:not([data-voted])')");
+    assert.deepEqual(await ballotGeometry(), before);
+    assert.equal(await ev("document.querySelector('#remaining-rows [data-your-vote]')"), null);
+    await click(forButton);
+    await wait("document.querySelector('.votes-for[data-your-vote] .icon')?.checkVisibility()");
+    console.log('Stable vote layout at '+width+'px', before);
   }
-  const forButton = '#remaining-rows .ballot-choices button:first-child';
-  const againstButton = '#remaining-rows [data-choice="0"]';
   const readButtons = () => ev(`Array.from(document.querySelectorAll('#remaining-rows .ballot-choices button'), button => {
     const face = button.querySelector('span');
     const style = getComputedStyle(face);
@@ -405,6 +422,7 @@ try {
   await click('#activity-panel summary');
   await click('#activity-votes a');
   await wait("document.querySelector('#remaining-rows .proposal[open] .proposal-more > summary')?.checkVisibility()");
+  assert.match(await ev("document.querySelector('#remaining-rows [data-your-vote]').textContent"), /against all/);
   assert.equal(await ev("document.querySelector('#remaining-rows [data-choice=remove]').checkVisibility()"), false);
   await click('#remaining-rows .proposal-more > summary');
   await wait("document.querySelector('#remaining-rows .proposal[open] [data-choice=remove]').checkVisibility()");

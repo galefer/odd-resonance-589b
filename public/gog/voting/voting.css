@@ -178,6 +178,7 @@ input::placeholder { color: #a8c1ce; }
 .lean-for,.votes-for { color: #99edc0; }
 .lean-against,.votes-against { color: #ffb1b5; }
 .split > span { white-space: nowrap; }
+.split [data-your-vote] .icon { display: none; }
 .qualification { width: 100%; color: #d0e3eb; font-variant-numeric: tabular-nums; }
 .split,.row-note { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .row-note { grid-column: 1 / -1; font-size: 13px; }
@@ -367,16 +368,17 @@ dialog .tools { justify-content: flex-end; }
   .proposal-list [data-card] .limit ~ .limit { background: #1a3e49; color: #ccf2e9; border-radius: 3px; padding: 1px 5px; }
   .proposal-list [data-card] .disclose { grid-area: 1 / 2; justify-self: center; }
   .proposal-list .vote-result {
-    grid-area: 2 / 1 / auto / -1; display: flex; flex-wrap: wrap; align-items: start; gap: 6px 14px;
+    grid-area: 2 / 1 / auto / -1; display: block;
     padding: 6px var(--row-inset) 7px; border-top: 1px solid #294655; border-radius: 0 0 6px 6px; background: #0c2130;
   }
-  .proposal-list .vote-result .tally { flex: 1.15 1 7rem; min-width: 0; gap: 1px 8px; font-family: Barlow, system-ui, sans-serif; }
-  .proposal-list .vote-result:has(.row-note) .tally { flex-direction: column; }
-  .proposal-list .vote-result:has(.qualification) .tally { flex-basis: 100%; }
+  .proposal-list .vote-result .tally { gap: 1px 8px; font-family: Barlow, system-ui, sans-serif; }
   .proposal-list .vote-result .share { color: #b8e3db; font-weight: 700; }
-  .proposal-list .vote-result .row-note { flex: 1 1 7rem; min-width: 0; max-width: 100%; border: 0; padding: 0; overflow-wrap: anywhere; font: 500 .9375rem/1.35 Barlow, system-ui, sans-serif; color: #c4d5df; }
-  .proposal-list .vote-label { display: block; font: 500 .8125rem/1.35 Barlow, sans-serif; color: #9bb6c4; }
-  .proposal-list .vote-separator { display: none; }
+  /* Mark the existing tally without changing its width when a player votes. */
+  .vote-result .split > span { position: relative; padding-inline-end: 1em; }
+  .vote-result .split [data-your-vote] .icon { display: block; position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); width: .9em; height: .9em; stroke-width: 2.5; }
+  .proposal-summary .split .votes-for[data-your-vote] { color: #99edc0; }
+  .proposal-summary .split .votes-against[data-your-vote] { color: #ffb1b5; }
+  .proposal-list .vote-result .row-note { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
   .proposal-list .proposal[open]:has(.ballot-detail) { border-radius: 6px; }
   .proposal-list .proposal[open] .vote-result { border-radius: 0; }
 }

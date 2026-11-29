@@ -118,9 +118,13 @@ export function renderCardBallots(board,ui){
     const pick=ranks.get(c.card);
     const tone=pick?.status==='pick'?String(pick.rank):pick?.status==='cutoff-tie'?'tie':'';
     const standing=pick ? `<span class="card-standing"><strong class="${tone?'pick-badge':'lean'}">${escape(pick.label)}</strong>${!single ? ` <span class="pick-target">${escape(statuses[pick.target])}</span>` : ''}</span>` : '';
-    const splits=options.map(o=>`<span class="votes-for">${o.up} ${options.length===1?'for':escape(statuses[o.target])}</span>`);
-    splits.push(`<span class="votes-against">${single?card.down:card.keep} ${single?'against':'against all'}</span>`);
-    if(!single)for (const o of options) if(o.down)splits.push(`<span class="votes-against">${o.down} against ${escape(statuses[o.target])}</span>`);
+    const tallyChoice=(choice,count,label)=>{
+      const yours=selected===choice;
+      return `<span class="votes-${choice>0?'for':'against'}"${yours?` data-your-vote title="Your vote · ${escape(choiceName(card,mine))}"`:''}>${count} ${escape(label)}${yours?icon('check'):''}</span>`;
+    };
+    const splits=options.map(o=>tallyChoice(o.id,o.up,single?'for':statuses[o.target]));
+    splits.push(tallyChoice(0,single?card.down:card.keep,single?'against':'against all'));
+    if(!single)for(const o of options) if(o.down)splits.push(tallyChoice(-o.id,o.down,'against '+statuses[o.target]));
     const openRule=open&&!board.reviewDiscarded?rule:null;
     const progress=single?'':options.map(o=>
       `<span class="qualification">${escape(statuses[o.target])} · ${escape(qualificationProgress(o.up,card.votes,openRule))}</span>`
@@ -147,7 +151,7 @@ export function renderCardBallots(board,ui){
       <details class="proposal"><summary class="proposal-summary"><span class="summary-card">${standing}<strong class="candidate-title">${escape(c.name)}</strong>
       <span class="limits"><span class="sr">Current limit </span>${limitBadge(c.published)}${icon('arrow-right')}<span class="sr">Proposed limits </span>${options.map(o=>limitBadge(o.target)).join(' ')}</span></span>
       <span class="vote-result"><span class="tally">${single ? `<strong class="share">${escape(qualificationProgress(c.up,card.votes,null))}</strong>` : progress}<span class="split">${splits.join(' · ')}</span></span>
-      ${mine!==undefined?`<span class="row-note"><span class="vote-label">Your vote</span><span class="vote-separator"> · </span>${escape(choiceName(card,mine))}</span>`:''}</span>
+      ${mine!==undefined?`<span class="row-note">Your vote · ${escape(choiceName(card,mine))}</span>`:''}</span>
       <span class="disclose" aria-hidden="true">${icon('chevron-right')}</span></summary>
       <div class="proposal-body ballot-detail">${detail}${single?'':`<div class="ballot-choices against-all">${button(0,'Against all changes')}</div>`}</div></details></article>`;
   }

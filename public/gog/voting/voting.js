@@ -1,4 +1,4 @@
-import {compareVoteTotals,qualificationProgress,renderCardBallots,vetoRule} from './card-ballots.js?v=expanded-proposals';
+import {compareVoteTotals,qualificationProgress,renderCardBallots,vetoRule} from './card-ballots.js?v=inline-tally';
 import { mountCardViewer } from '/gog/card-viewer.js';
 import { refreshInbox, accountChanged } from '/gog/mobile-nav.js';
 
