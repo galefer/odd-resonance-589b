@@ -350,6 +350,36 @@ try {
     assert.equal(layout.progress, '2 more upvotes to qualify');
     console.log('Expanded single proposal at '+width+'px: '+layout.height+'px');
   }
+  const forButton = '#remaining-rows .ballot-choices button:first-child';
+  const againstButton = '#remaining-rows [data-choice="0"]';
+  const readButtons = () => ev(`Array.from(document.querySelectorAll('#remaining-rows .ballot-choices button'), button => {
+    const face = button.querySelector('span');
+    const style = getComputedStyle(face);
+    const bounds = face.getBoundingClientRect();
+    return {fill: style.backgroundColor, border: style.borderTopColor, x: bounds.x, width: bounds.width};
+  })`);
+  const votedFor = await readButtons();
+  await click(forButton); // The proposer's starter vote is also removable.
+  await wait("document.querySelector('#remaining-rows article:not([data-voted])') && document.querySelector('#unvoted').textContent === '1 unvoted'");
+  assert.equal(await ev("document.querySelector('#feedback').textContent"), 'Vote removed.');
+  const unvoted = await readButtons();
+  assert.deepEqual(unvoted.map(b => b.fill), ['rgb(32, 97, 63)', 'rgb(128, 53, 65)']);
+  assert.ok(unvoted.every(b => b.border === 'rgba(0, 0, 0, 0)'));
+  assert.notEqual(votedFor[0].border, unvoted[0].border);
+  assert.deepEqual(votedFor.map(b => [b.fill, b.x, b.width]), unvoted.map(b => [b.fill, b.x, b.width]));
+  await click(forButton);
+  await wait("document.querySelector('#remaining-rows [data-choice]:not([data-choice=\"0\"])[aria-pressed=true]')");
+  await click(againstButton);
+  await wait("document.querySelector('#remaining-rows [data-choice=\"0\"][aria-pressed=true]')");
+  const votedAgainst = await readButtons();
+  assert.equal(votedAgainst[0].border, unvoted[0].border);
+  assert.notEqual(votedAgainst[1].border, unvoted[1].border);
+  assert.deepEqual(votedAgainst.map(b => [b.fill, b.x, b.width]), unvoted.map(b => [b.fill, b.x, b.width]));
+  await click(againstButton);
+  await wait("document.querySelector('#remaining-rows article:not([data-voted])') && document.querySelector('#vote-count').textContent === '0'");
+  assert.equal(await ev("document.querySelector('#remaining-rows .split').textContent"), '0 for · 0 against');
+  await click(forButton);
+  await wait("document.querySelector('#remaining-rows article[data-voted]')");
   await click('#remaining-rows .proposal-more > summary');
   assert.ok(await ev("document.querySelector('#remaining-rows [data-withdraw]').checkVisibility()"));
   await click('#remaining-rows [data-edit-reason]');

@@ -243,9 +243,13 @@ dialog .tools { justify-content: flex-end; }
 .ballot-line { gap: 10px; }
 .ballot-choices { gap: 4px; }
 .ballot-choices button { display: grid; place-items: center; min-height: 44px; min-width: 52px; padding: 0; border: 0; background: transparent; font: 600 .9375rem/1.25 Barlow, sans-serif; }
-.ballot-choices button span { justify-content: center; gap: 4px; min-height: 32px; padding: 3px 10px; border: 1px solid #54707f; border-radius: 5px; }
-.ballot-choices [aria-pressed=true] span { color: #c6f6dd; border-color: #5c9b85; background: #1a433a; }
-.ballot-choices [data-choice="0"][aria-pressed=true] span { color: #ffdada; border-color: #ad797f; background: #452e36; }
+.ballot-choices button { --ballot-fill: #20613f; --selection-border: #b1f6c7; --check-size: 15px; --check-gap: 4px; }
+.ballot-choices [data-choice="0"] { --ballot-fill: #803541; --selection-border: #ffc4cf; }
+.ballot-choices button span { justify-content: center; gap: var(--check-gap); min-height: 32px; padding: 3px 8px; border: 2px solid transparent; border-radius: 5px; background: var(--ballot-fill); color: #fff; }
+.ballot-choices [aria-pressed=true] span { border-color: var(--selection-border); }
+/* Reserve the tick's space evenly so a second tap lands on the same choice. */
+.ballot-choices [aria-pressed=false] span { padding-inline: calc(8px + (var(--check-size) + var(--check-gap)) / 2); }
+.ballot-choices button .icon { width: var(--check-size); }
 .ballot-detail .icon { width: 15px; height: 15px; stroke-linecap: round; stroke-linejoin: round; }
 .progress-note { color: #c0d4da; font-size: .8125rem; line-height: 1.25; overflow-wrap: anywhere; }
 .ballot-tools { position: relative; margin-top: 3px; border-top: 1px solid #2b4755; }

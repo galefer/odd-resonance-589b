@@ -252,14 +252,15 @@ $('candidates').addEventListener('click',async event=>{
         if(!confirm('Withdraw this proposal and its discussion? The card still counts toward your proposal limit for this window.'))return;
         modern.disabled=true;
         await action('withdraw-nomination',{card,candidate:Number(modern.dataset.withdraw)});
+        notice('Proposal withdrawn.');
       }else{
-        const choice=modern.dataset.choice==='remove'?null:Number(modern.dataset.choice);
+        const withdraw=modern.dataset.choice==='remove' || modern.getAttribute('aria-pressed')==='true';
+        const choice=withdraw?null:Number(modern.dataset.choice);
         const previous=board.mine.find(v=>v.card===card)?.choice??null;
-        if(choice===previous || modern.getAttribute('aria-pressed')==='true')return;
         modern.disabled=true;
         await action('choose',{card,choice,previous});
+        notice(withdraw?'Vote removed.':'Vote saved.');
       }
-      notice('Saved.');
     }catch(e){notice(e.message);}finally{
       if(modern.disabled){
         await refresh().catch(e=>notice(e.message));
