@@ -132,8 +132,9 @@ export function renderCardBallots(board,ui){
       <button class="candidate-art" type="button" data-view-card aria-label="View card details for ${escape(c.name)}">${cardArt(c.card)}</button>
       <details class="proposal"><summary class="proposal-summary"><span class="summary-card">${standing}<strong class="candidate-title">${escape(c.name)}</strong>
       <span class="limits"><span class="sr">Current limit </span>${limitBadge(c.published)}${icon('arrow-right')}<span class="sr">Proposed limits </span>${options.map(o=>limitBadge(o.target)).join(' ')}</span></span>
-      <span class="tally">${single ? `<strong class="share">${escape(qualificationProgress(c.up,card.votes,null))}</strong>` : progress}<span class="split">${splits.join(' · ')}</span></span><span class="disclose" aria-hidden="true">${icon('chevron-right')}</span>
-      ${mine!==undefined?`<span class="row-note">Your vote · ${escape(choiceName(card,mine))}</span>`:''}</summary>
+      <span class="vote-result"><span class="tally">${single ? `<strong class="share">${escape(qualificationProgress(c.up,card.votes,null))}</strong>` : progress}<span class="split">${splits.join(' · ')}</span></span>
+      ${mine!==undefined?`<span class="row-note"><span class="vote-label">Your vote</span><span class="vote-separator"> · </span>${escape(choiceName(card,mine))}</span>`:''}</span>
+      <span class="disclose" aria-hidden="true">${icon('chevron-right')}</span></summary>
       <div class="proposal-body">${single?progress:''}<div class="votes">${options.map(o=>button(o.id,single?'For':'For '+statuses[o.target],o.up)).join('')}${button(0,single?'Against':'Against all changes',single?card.down:card.keep)}
       ${open&&mine!==undefined?'<button data-choice="remove">Withdraw my vote</button>':''}</div>${detail}</div></details></article>`;
   }

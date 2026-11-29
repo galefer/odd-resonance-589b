@@ -169,6 +169,7 @@ input::placeholder { color: #a8c1ce; }
 .proposal-summary:hover { background: #123348; color: #fff; }
 .summary-card { display: grid; min-width: 0; gap: 4px; }
 .card-standing { display: contents; }
+.vote-result { display: contents; }
 .candidate-title { font: 800 clamp(21px,2.2vw,29px)/1.05 var(--display); overflow-wrap: anywhere; }
 .limits,.tally { display: flex; align-items: center; flex-wrap: wrap; }
 .limits { gap: 3px 5px; }
@@ -256,10 +257,10 @@ dialog .tools { justify-content: flex-end; }
   #candidate-count { font-size: .8rem; padding: 2px 5px; }
   #unvoted { min-height: 44px; margin-block: -6px; border: 0; padding: 0 3px; background: transparent; color: #9bdfd6; font: 550 .875rem/1.3 system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
   #unvoted[aria-pressed=true] { color: var(--cream); text-decoration-thickness: 3px; }
-  .heading > label { max-width: 100%; border-radius: 5px; background: #0b2132; box-shadow: inset 0 0 0 1px #385668; }
-  .heading > label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  label.compact-select { display: grid; max-width: 100%; border-radius: 5px; background: #0b2132; box-shadow: inset 0 0 0 1px #385668; }
+  .compact-select > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* The label draws a 32px control while the native select keeps its 44px hit area. */
-  #period { width: 100%; margin-block: -6px; padding: 6px 8px; border: 0; background: transparent; font: 600 .9375rem/1.2 Barlow, sans-serif; }
+  .compact-select select { width: 100%; margin-block: -6px; padding: 6px 8px; border: 0; background: transparent; font: 600 .9375rem/1.2 Barlow, sans-serif; }
   #review-rules { margin: 0; }
   #review-rules summary { font-size: .875rem; }
   #candidates { gap: 16px; }
@@ -320,8 +321,43 @@ dialog .tools { justify-content: flex-end; }
     font-size: .875rem; font-weight: 400; line-height: 1.4;
   }
   .proposal[open] { background: #0d2537; }
+
+  #remaining > .section-heading { margin-bottom: 10px; gap: 10px 8px; }
+  #remaining-rows { gap: 8px; }
+  #remaining-rows .candidate[data-card] {
+    --thumb: 44px; --art-column: 44px; --row-inset: 10px;
+    border: 1px solid #304c5b; border-radius: 7px; background: #102938;
+  }
+  #remaining-rows [data-card] .proposal-summary { grid-template-columns: minmax(0, 1fr) 24px; gap: 0; padding: 0; }
+  #remaining-rows [data-card] .summary-card {
+    grid-area: 1 / 1; display: grid; grid-template-columns: var(--art-column) minmax(0, 1fr);
+    gap: 4px 10px; align-content: center; padding: 9px 0 9px var(--row-inset);
+    min-height: calc(var(--thumb) * 86 / 59 + 18px);
+  }
+  #remaining-rows [data-card] .candidate-art { top: 9px; }
+  #remaining-rows [data-card] .candidate-title { font-size: 1.3125rem; line-height: 1.12; }
+  #remaining-rows .card-standing { grid-area: 3 / 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; padding: 0; text-align: start; }
+  #remaining-rows [data-card] .limit { font-family: Barlow, system-ui, sans-serif; }
+  #remaining-rows [data-card] .limit ~ .limit { background: #1a3e49; color: #ccf2e9; border-radius: 3px; padding: 1px 5px; }
+  #remaining-rows [data-card] .disclose { grid-area: 1 / 2; justify-self: center; }
+  #remaining-rows .vote-result {
+    grid-area: 2 / 1 / auto / -1; display: flex; flex-wrap: wrap; align-items: start; gap: 6px 14px;
+    padding: 6px var(--row-inset) 7px; border-top: 1px solid #294655; border-radius: 0 0 6px 6px; background: #0c2130;
+  }
+  #remaining-rows .vote-result .tally { flex: 1.15 1 7rem; min-width: 0; gap: 1px 8px; font-family: Barlow, system-ui, sans-serif; }
+  #remaining-rows .vote-result:has(.row-note) .tally { flex-direction: column; }
+  #remaining-rows .vote-result:has(.qualification) .tally { flex-basis: 100%; }
+  #remaining-rows .share { color: #b8e3db; font-weight: 700; }
+  #remaining-rows .vote-result .row-note { flex: 1 1 7rem; min-width: 0; max-width: 100%; border: 0; padding: 0; overflow-wrap: anywhere; font: 500 .9375rem/1.35 Barlow, system-ui, sans-serif; color: #c4d5df; }
+  #remaining-rows .vote-label { display: block; font: 500 .8125rem/1.35 Barlow, sans-serif; color: #9bb6c4; }
+  #remaining-rows .vote-separator { display: none; }
+}
+@media (hover: none) and (max-width: 800px) {
+  #remaining-rows [data-card] .proposal-summary:hover { background: transparent; }
 }
 @media (max-width: 375px) {
+  #remaining-heading { font-size: 1.3125rem; }
+  #sort { font-size: .875rem; padding-inline: 6px; }
   #board { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .heading, .heading .board-title { display: contents; }
   #board-heading { grid-area: 1 / 1; }
