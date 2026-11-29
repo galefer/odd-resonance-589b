@@ -44,11 +44,9 @@ export function renderCardBallots(board,ui){
   const ranks=new Map((shortlist?.entries||[]).map(p=>[p.card,p]));
   const sort=$('sort');
   const rule=board.reviewRule;
-  const total=board.counts.reduce((n,v)=>n+v.votes,0);
   $('candidate-count').hidden=false;
   $('candidate-count').textContent=cards.size;
   const supporters = rule.minSupporters === 1 ? 'supporter' : 'supporters';
-  $('board-leaning').textContent = `${total} ${total === 1 ? 'vote' : 'votes'} · ${rule.supportPercent}% per card + ${rule.minSupporters} ${supporters} to qualify`;
   const picks = [], others = [];
   for (const card of cards.values()) {
     const entry = ranks.get(card.card);

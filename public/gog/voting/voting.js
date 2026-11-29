@@ -1,4 +1,4 @@
-import {compareVoteTotals,qualificationProgress,renderCardBallots,vetoRule} from './card-ballots.js?v=qualifying-limits';
+import {compareVoteTotals,qualificationProgress,renderCardBallots,vetoRule} from './card-ballots.js?v=slim-period';
 import { mountCardViewer } from '/gog/card-viewer.js';
 import { refreshInbox, accountChanged } from '/gog/mobile-nav.js';
 
@@ -58,18 +58,11 @@ function renderBoard(keepThreads){
   $('remaining').hidden=false;
   $('candidate-count').hidden=!board.candidates.length;
   $('candidate-count').textContent=String(board.candidates.length);
-  const totals = {for:0, against:0, tied:0, none:0};
-  for (const candidate of board.candidates) totals[leaningOf(candidate)]++;
-  const overview = Object.entries(totals).filter(([,n])=>n).map(([lean,n])=>
-    lean === 'none' ? n+' awaiting votes' : n+' '+leaningLabels[lean].toLowerCase());
   const cardTurnout = new Map();
-  let periodVotes = 0;
   for (const c of board.candidates) {
     const votes = c.up+c.down;
-    periodVotes += votes;
     cardTurnout.set(c.card,(cardTurnout.get(c.card)||0)+votes);
   }
-  $('board-leaning').textContent = [periodVotes+' '+(periodVotes===1?'vote':'votes'),...overview].join(' · ');
   const rule = board.reviewRule;
   $('review-rules').hidden = !rule;
   if (rule) $('review-rules').querySelector('p').textContent =
