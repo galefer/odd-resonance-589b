@@ -5,16 +5,20 @@ export function qualificationProgress(supporters, total, openRule) {
   const percent = total ? Math.floor(1000 * supporters / total) / 10 : 0;
   let share = total ? percent + '% for' : 'No ballots yet';
   if (supporters > 0 && percent === 0) share = 'Under 0.1% for';
-  if (!openRule) return share;
+  const progress = qualificationStatus(supporters, total, openRule);
+  return progress ? share + ' · ' + progress : share;
+}
 
+function qualificationStatus(supporters, total, openRule) {
+  if (!openRule) return '';
   const {supportPercent, minSupporters} = openRule;
   // Each new supporter adds one to both sides of the fraction (supporters + n) / (total + n).
   const deficit = supportPercent * total - 100 * supporters;
-  if (deficit > 0 && supportPercent === 100) return share + ' · Needs unanimous support';
+  if (deficit > 0 && supportPercent === 100) return 'Needs unanimous support';
   const votesForShare = deficit > 0 ? Math.ceil(deficit / (100 - supportPercent)) : 0;
   const needed = Math.max(0, minSupporters - supporters, votesForShare);
-  if (!needed) return share + ' · Qualifies';
-  return share + ' · ' + needed + ' more upvote' + (needed === 1 ? '' : 's') + ' to qualify';
+  if (!needed) return 'Qualifies';
+  return needed + ' more upvote' + (needed === 1 ? '' : 's') + ' to qualify';
 }
 
 export function compareVoteTotals(a,b,sort){
@@ -110,24 +114,34 @@ export function renderCardBallots(board,ui){
     const single=options.length===1;
     // An earlier downvote on the sole target has the same visible position as a vote against changing the card.
     const selected=single && mine===-c.id?0:mine;
-    const button=(choice,label,count)=>`<button type="button" data-choice="${choice}" class="${choice===0?'keep-choice':'change-choice'}" aria-pressed="${selected===choice}" ${locked}>${escape(label)} · ${count}${selected===choice?' · Yours':''}</button>`;
+    const button=(choice,label)=>`<button type="button" data-choice="${choice}" aria-pressed="${selected===choice}" ${locked}><span>${selected===choice?icon('check'):''}${escape(label)}</span></button>`;
     const pick=ranks.get(c.card);
     const tone=pick?.status==='pick'?String(pick.rank):pick?.status==='cutoff-tie'?'tie':'';
     const standing=pick ? `<span class="card-standing"><strong class="${tone?'pick-badge':'lean'}">${escape(pick.label)}</strong>${!single ? ` <span class="pick-target">${escape(statuses[pick.target])}</span>` : ''}</span>` : '';
     const splits=options.map(o=>`<span class="votes-for">${o.up} ${options.length===1?'for':escape(statuses[o.target])}</span>`);
     splits.push(`<span class="votes-against">${single?card.down:card.keep} ${single?'against':'against all'}</span>`);
     if(!single)for (const o of options) if(o.down)splits.push(`<span class="votes-against">${o.down} against ${escape(statuses[o.target])}</span>`);
-    const progress=options.map(o=>{
-      const label=single?'':escape(statuses[o.target])+' · ';
-      const description=qualificationProgress(o.up,card.votes,open&&!board.reviewDiscarded?rule:null);
-      return `<span class="qualification">${label}${escape(description)}</span>`;
-    }).join('');
-    const detail=options.map(o=>`<section data-option="${o.id}" ${o.id===c.id?'':`id="candidate-${o.id}"`}>
-      <div class="case"><strong>${escape(o.starter)} · ${escape(statuses[o.target])}</strong><p>${escape(o.reason)}</p></div>
+    const openRule=open&&!board.reviewDiscarded?rule:null;
+    const progress=single?'':options.map(o=>
+      `<span class="qualification">${escape(statuses[o.target])} · ${escape(qualificationProgress(o.up,card.votes,openRule))}</span>`
+    ).join('');
+    // Each member has one ballot on the whole card, even when several limits compete.
+    const ballotOption=options.find(o=>o.id===Math.abs(mine)) || options[0];
+    const detail=options.map(o=>{
+      const author=open && o.starter===board.username;
+      const remove=open && mine!==undefined && o===ballotOption;
+      const status=single?qualificationStatus(o.up,card.votes,openRule):'';
+      const disclosureGroup='proposal-tools-'+o.id;
+      return `<section class="ballot-option" data-option="${o.id}" ${o.id===c.id?'':`id="candidate-${o.id}"`}>
+      <div class="proposal-reason"><strong>${escape(o.starter)}${single?'':' · '+escape(statuses[o.target])}</strong><p>${escape(o.reason)}</p></div>
       ${o.ruling?`<p class="ruling"><b>Ruling</b> ${escape(o.ruling)}</p>`:''}
-      ${open && o.starter===board.username?`<button type="button" data-edit-reason="${o.id}">Edit proposal text</button>`:''}
-      ${open && o.starter===board.username&&!o.committed?`<button data-withdraw="${o.id}">Withdraw proposal</button>`:''}
-      <details class="comments" data-option="${o.id}"><summary>Comments (${o.comments})</summary><div class="thread"></div></details></section>`).join('');
+      <div class="ballot-line"><div class="ballot-choices">${button(o.id,single?'For':'For '+statuses[o.target])}${single?button(0,'Against'):''}</div>${status?`<span class="progress-note">${escape(status)}</span>`:''}</div>
+      <div class="ballot-tools"><details class="comments" name="${disclosureGroup}" data-option="${o.id}"><summary><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v12H9l-6 5z"/></svg><span data-comment-count>Comments (${o.comments})</span></summary><div class="thread"></div></details>
+      ${author||remove?`<details class="proposal-more" name="${disclosureGroup}" data-option="${o.id}"><summary>More <span aria-hidden="true">···</span></summary>
+        <div class="more-actions">${remove?'<button type="button" data-choice="remove">Withdraw my vote</button>':''}
+        ${author?`<button type="button" data-edit-reason="${o.id}">Edit proposal text</button>`:''}
+        ${author&&!o.committed?`<button type="button" data-withdraw="${o.id}">Withdraw proposal</button>`:''}</div></details>`:''}</div></section>`;
+    }).join('');
     return `<article class="candidate" id="candidate-${c.id}" data-id="${c.id}" data-card="${c.card}"${mine!==undefined?' data-voted':''}${tone?` data-pick="${tone}"`:''}>
       <button class="candidate-art" type="button" data-view-card aria-label="View card details for ${escape(c.name)}">${cardArt(c.card)}</button>
       <details class="proposal"><summary class="proposal-summary"><span class="summary-card">${standing}<strong class="candidate-title">${escape(c.name)}</strong>
@@ -135,12 +149,12 @@ export function renderCardBallots(board,ui){
       <span class="vote-result"><span class="tally">${single ? `<strong class="share">${escape(qualificationProgress(c.up,card.votes,null))}</strong>` : progress}<span class="split">${splits.join(' · ')}</span></span>
       ${mine!==undefined?`<span class="row-note"><span class="vote-label">Your vote</span><span class="vote-separator"> · </span>${escape(choiceName(card,mine))}</span>`:''}</span>
       <span class="disclose" aria-hidden="true">${icon('chevron-right')}</span></summary>
-      <div class="proposal-body">${single?progress:''}<div class="votes">${options.map(o=>button(o.id,single?'For':'For '+statuses[o.target],o.up)).join('')}${button(0,single?'Against':'Against all changes',single?card.down:card.keep)}
-      ${open&&mine!==undefined?'<button data-choice="remove">Withdraw my vote</button>':''}</div>${detail}</div></details></article>`;
+      <div class="proposal-body ballot-detail">${detail}${single?'':`<div class="ballot-choices against-all">${button(0,'Against all changes')}</div>`}</div></details></article>`;
   }
   const list=$('candidates');
   const opened=[...list.querySelectorAll('.proposal[open]')].map(el=>el.closest('article').id);
   const threads=[...list.querySelectorAll('.comments[open]')].map(el=>[el.dataset.option,el.querySelector('textarea')?.value||'']);
+  const openActions=[...list.querySelectorAll('.proposal-more[open]')].map(el=>el.dataset.option);
   const focus=document.activeElement, focusRow=focus?.closest('article')?.id;
   if (shortlist) {
     $('top-rows').innerHTML = picks.map(row).join('') ||
@@ -151,6 +165,7 @@ export function renderCardBallots(board,ui){
     `<div class="empty"><p>${open?'Start the first proposal in the card catalogue.':'No proposals this period.'}</p></div>`);
   for(const id of opened){const item=$(id);if(item)item.querySelector('.proposal').open=true;}
   for(const [id,draft] of threads){const thread=list.querySelector(`.comments[data-option="${Number(id)}"]`);if(thread){thread.dataset.draft=draft;thread.open=true;}}
+  for(const id of openActions){const more=list.querySelector(`.proposal-more[data-option="${Number(id)}"]`);if(more)more.open=true;}
   if(focusRow){
     const selector=focus.hasAttribute('data-choice')?`[data-choice="${focus.dataset.choice}"]`:'.proposal-summary';
     ($(focusRow)?.querySelector(selector)||$(focusRow)?.querySelector('.proposal-summary'))?.focus({preventScroll:true});

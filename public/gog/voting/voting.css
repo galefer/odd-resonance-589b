@@ -135,7 +135,6 @@ input::placeholder { color: #a8c1ce; }
 .proposal-list .share { font-size: 17px; }
 #top-rows .share { color: #9be4bc; }
 #top-rows .candidate { background: #112937; border-color: #40545c; border-inline-start-width: 1px; }
-.proposal-body > .qualification { display: block; margin-top: 10px; }
 @media (min-width: 850px) {
   #candidates:has(> #activity:not([hidden])) { grid-template-columns: minmax(0,1fr) minmax(240px,29%); gap: 22px; }
   #candidates:has(> #activity:not([hidden])) > #activity { grid-column: 2; grid-row: 1 / span 2; }
@@ -235,8 +234,30 @@ dialog .tools { justify-content: flex-end; }
   .tools select { width: 100%; }
   .empty { gap: 12px; }
 }
-.votes .change-choice { --vote-fill: #194a35; --vote-accent: #78e6a1; }
-.votes .keep-choice { --vote-fill: #662d34; --vote-accent: #ffa2a2; }
+.ballot-detail { padding: 0 clamp(12px, 2vw, 24px); border-radius: 0 0 6px 6px; background: #102938; font-family: Barlow, sans-serif; }
+.ballot-option + .ballot-option, .against-all { border-top: 1px solid #345368; }
+.proposal-reason { padding: 10px 0 5px; line-height: 1.3; overflow-wrap: anywhere; }
+.proposal-reason strong { display: block; color: #a7c7cc; font-size: .8125rem; font-weight: 600; }
+.proposal-reason p { font-size: 1.0625rem; white-space: pre-line; }
+.ballot-line, .ballot-choices, .ballot-choices button span { display: flex; align-items: center; }
+.ballot-line { gap: 10px; }
+.ballot-choices { gap: 4px; }
+.ballot-choices button { display: grid; place-items: center; min-height: 44px; min-width: 52px; padding: 0; border: 0; background: transparent; font: 600 .9375rem/1.25 Barlow, sans-serif; }
+.ballot-choices button span { justify-content: center; gap: 4px; min-height: 32px; padding: 3px 10px; border: 1px solid #54707f; border-radius: 5px; }
+.ballot-choices [aria-pressed=true] span { color: #c6f6dd; border-color: #5c9b85; background: #1a433a; }
+.ballot-choices [data-choice="0"][aria-pressed=true] span { color: #ffdada; border-color: #ad797f; background: #452e36; }
+.ballot-detail .icon { width: 15px; height: 15px; stroke-linecap: round; stroke-linejoin: round; }
+.progress-note { color: #c0d4da; font-size: .8125rem; line-height: 1.25; overflow-wrap: anywhere; }
+.ballot-tools { position: relative; margin-top: 3px; border-top: 1px solid #2b4755; }
+.ballot-tools details { border: 0; }
+.ballot-tools summary { display: flex; align-items: center; gap: 6px; width: fit-content; min-height: 44px; padding: 0 1px; color: #b5d1da; font-size: .875rem; font-weight: 600; list-style: none; }
+.ballot-tools summary::-webkit-details-marker { display: none; }
+.ballot-tools details[open] > summary { color: #e2f4ef; }
+.ballot-tools:has(.proposal-more) .comments > summary { max-width: calc(100% - 4.5rem); }
+.proposal-more > summary { position: absolute; inset: 0 0 auto auto; min-width: 44px; justify-content: end; }
+.more-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; padding-bottom: 8px; }
+.more-actions button { font-size: .875rem; }
+.against-all { padding-block: 4px; }
 
 @media (max-width: 800px) {
   #catalogue { border: 0; margin: 0; padding: 0; }
@@ -352,6 +373,8 @@ dialog .tools { justify-content: flex-end; }
   .proposal-list .vote-result .row-note { flex: 1 1 7rem; min-width: 0; max-width: 100%; border: 0; padding: 0; overflow-wrap: anywhere; font: 500 .9375rem/1.35 Barlow, system-ui, sans-serif; color: #c4d5df; }
   .proposal-list .vote-label { display: block; font: 500 .8125rem/1.35 Barlow, sans-serif; color: #9bb6c4; }
   .proposal-list .vote-separator { display: none; }
+  .proposal-list .proposal[open]:has(.ballot-detail) { border-radius: 6px; }
+  .proposal-list .proposal[open] .vote-result { border-radius: 0; }
 }
 @media (hover: none) and (max-width: 800px) {
   .proposal-list [data-card] .proposal-summary:hover { background: transparent; }

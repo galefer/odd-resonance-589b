@@ -1,4 +1,4 @@
-import {compareVoteTotals,qualificationProgress,renderCardBallots,vetoRule} from './card-ballots.js?v=other-proposals';
+import {compareVoteTotals,qualificationProgress,renderCardBallots,vetoRule} from './card-ballots.js?v=expanded-proposals';
 import { mountCardViewer } from '/gog/card-viewer.js';
 import { refreshInbox, accountChanged } from '/gog/mobile-nav.js';
 
@@ -157,7 +157,7 @@ function previous(card,next){
 async function loadThread(details,cid){
   const thread=details.querySelector('.thread');
   const {comments}=await api('community/thread?candidate='+cid);
-  details.querySelector('summary').textContent=`Comments (${comments.length})`;
+  (details.querySelector('[data-comment-count]') || details.querySelector('summary')).textContent=`Comments (${comments.length})`;
   thread.innerHTML=comments.map(c=>`<div><p><b>${escape(c.username)}</b> <span>${escape(c.text)}</span></p>
     ${active() && c.editKey && c.username===board.username?`<div class="tools" data-comment-key="${escape(c.editKey)}">
       <button type="button" data-edit-comment>Edit comment</button><button type="button" data-delete-comment>Delete comment</button></div>`:''}</div>`).join('')||'<p>Be the first to comment.</p>';
@@ -441,5 +441,5 @@ openScannedInvite();
 window.addEventListener('jush-account-changed', () => refresh().catch(e=>notice(e.message)));
 refresh().then(()=>{revealCandidate(location.hash);if(location.hash==='#account'&&!board.username)signIn();return linkedProposal();}).catch(e=>notice(e.message)).finally(()=>window.JushTabs.contentReady());
 setInterval(()=>{if(document.hidden)return;
-  if(board.period?.active&&!active() || (!document.querySelector('dialog[open],.comments[open]')&&!catalogue.querySelector('dialog[open]')&&!selectedPeriod))refresh().catch(e=>notice(e.message));
+  if(board.period?.active&&!active() || (!document.querySelector('dialog[open],.comments[open],.proposal-more[open]')&&!catalogue.querySelector('dialog[open]')&&!selectedPeriod))refresh().catch(e=>notice(e.message));
 },20000);

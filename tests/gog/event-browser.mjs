@@ -6,7 +6,7 @@ import { resolve, join, extname, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { onRequest } from '../../functions/gog/api/[[path]].js';
-import { env, testCookies, setEventTime, fixtureShare, openVotingFixture } from './event-app.mjs';
+import { env, testCookies, setEventTime, fixtureShare, openVotingFixture, addCompetingVotingLimit } from './event-app.mjs';
 const root = resolve(import.meta.dirname, '../../public');
 const mime = {
   '.html': 'text/html',
@@ -329,16 +329,54 @@ try {
     assert.ok(after.deck > before.deck + 15 && after.library < before.library - 15, JSON.stringify({before,after}));
   }
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
-  await openVotingFixture();
+  const votingWindow = await openVotingFixture();
+  await as(0);
+  await goto('/gog/voting/');
+  await wait("document.querySelector('#remaining-rows [data-edit-reason]')");
+  await click('#remaining-rows .proposal-summary');
+  for (const width of [320, 390]) {
+    await send('Emulation.setDeviceMetricsOverride', {width, height: 844, deviceScaleFactor: 1, mobile: true});
+    await ev('document.fonts.ready');
+    const layout = await ev(`(() => {
+      const row = document.querySelector('#remaining-rows .ballot-detail');
+      const rect = s => row.querySelector(s).getBoundingClientRect();
+      return {height: row.getBoundingClientRect().height, reasonBeforeChoices: rect('.proposal-reason').bottom <= rect('.ballot-line').top,
+        sameRow: rect('[aria-pressed=true]').top === rect('[data-choice="0"]').top,
+        hitHeight: rect('[aria-pressed=true]').height, progress: row.querySelector('.progress-note').textContent,
+        authorActionsHidden: !row.querySelector('[data-edit-reason]').checkVisibility(), overflow: document.documentElement.scrollWidth > innerWidth};
+    })()`);
+    assert.ok(layout.height < 170 && layout.reasonBeforeChoices && layout.sameRow && layout.hitHeight >= 44 &&
+      layout.authorActionsHidden && !layout.overflow, JSON.stringify(layout));
+    assert.equal(layout.progress, '2 more upvotes to qualify');
+    console.log('Expanded single proposal at '+width+'px: '+layout.height+'px');
+  }
+  await click('#remaining-rows .proposal-more > summary');
+  assert.ok(await ev("document.querySelector('#remaining-rows [data-withdraw]').checkVisibility()"));
+  await click('#remaining-rows [data-edit-reason]');
+  await ev("document.querySelector('#text-editor textarea').value = 'Updated reason'");
+  await click('#text-editor .primary');
+  await wait("document.querySelector('#remaining-rows .proposal-reason p').textContent === 'Updated reason'");
+  await click('#remaining-rows .comments > summary');
+  await wait("document.querySelector('#remaining-rows .comments textarea')?.checkVisibility()");
+  assert.equal(await ev("document.querySelector('#remaining-rows .proposal-more').open"), false);
+  await addCompetingVotingLimit(votingWindow);
+  await as(6);
   await goto('/gog/voting/');
   await wait("document.querySelector('#unvoted')?.textContent==='1 unvoted'");
   await click('#unvoted');
   await click('#remaining-rows .proposal-summary');
+  assert.equal(await ev("document.querySelectorAll('#remaining-rows .ballot-option').length"), 2);
+  assert.equal(await ev("document.querySelectorAll('#remaining-rows [data-edit-reason]').length"), 0);
+  assert.deepEqual(await ev("Array.from(document.querySelectorAll('#remaining-rows .ballot-option'), o => [o.querySelector('.proposal-reason p').textContent, o.querySelector('.ballot-choices button').textContent])"),
+    [['Updated reason', 'For Forbidden (0)'], ['Alternative limit', 'For Unlimited (3)']]);
   await click('#remaining-rows [data-choice="0"]');
   await wait("document.querySelector('#unvoted-empty').checkVisibility()");
   assert.ok(await ev("document.querySelector('#remaining').hidden && document.querySelector('#unvoted').textContent==='0 unvoted'"));
   await click('#activity-panel summary');
   await click('#activity-votes a');
+  await wait("document.querySelector('#remaining-rows .proposal[open] .proposal-more > summary')?.checkVisibility()");
+  assert.equal(await ev("document.querySelector('#remaining-rows [data-choice=remove]').checkVisibility()"), false);
+  await click('#remaining-rows .proposal-more > summary');
   await wait("document.querySelector('#remaining-rows .proposal[open] [data-choice=remove]').checkVisibility()");
   await click('#remaining-rows [data-choice=remove]');
   await wait("document.querySelector('#unvoted').textContent==='1 unvoted'");

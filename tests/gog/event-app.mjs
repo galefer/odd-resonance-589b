@@ -224,9 +224,11 @@ export async function openVotingFixture() {
   sql.exec('INSERT OR IGNORE INTO jush_ballot_activation VALUES(1)');
   await api('open', 'office', {window: 0});
   const {period} = await api('board', a[0]);
-  for (const [i, target] of ['forbidden', 'unlimited'].entries()) {
-    await api('nominate', a[i], {window: period.id, card: 11, target, reason: 'Rehearsal vote'});
-  }
+  await api('nominate', a[0], {window: period.id, card: 11, target: 'forbidden', reason: 'Rehearsal vote'});
+  return period.id;
+}
+export async function addCompetingVotingLimit(windowId) {
+  await api('nominate', a[1], {window: windowId, card: 11, target: 'unlimited', reason: 'Alternative limit'});
 }
 export function setEventTime(value) {
   hour = value;
